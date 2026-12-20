@@ -1,0 +1,30 @@
+【AI相談の設定手順】（やらなくても、アプリは動きます。やらない間は「命式から作った自動の回答」が出ます）
+
+■ STEP 1：アプリの7ファイルをアップロード（先にこれだけでOK）
+  upload-7 の7ファイル（index.html, legal.html, manifest.json, sw.js, PNG3つ）を
+  Cloudflare の アプリのWorker「shy-salad-13c2」→ New deployment で、すべてアップロード。
+
+■ STEP 2：AIを使えるようにする（あとからでOK）
+  1. Anthropic の開発者向けサイト（platform.claude.com）で、アカウントを作る
+     ※Claudeの有料プランとは別。支払い方法の登録と、少額（たとえば1,000円分）のクレジット購入が必要。
+     ※「月の利用上限（Spend limit）」を、先に決めて設定する（例：月1,000円ぶん）。
+  2. 「API keys」で、新しいキーを作って、コピーする（sk-ant- から始まる文字）。
+     ※このキーは、人に見せない。チャットにも貼らない。
+  3. Cloudflare の API用Worker「bold-term-89ba」を開く
+     → Edit code → いまのコードを全部消して、worker.js の中身を貼る → Deploy
+  4. 同じWorkerの 設定(Settings) → 変数とシークレット(Variables and Secrets) で、次を追加
+       ANTHROPIC_API_KEY   （種類は「シークレット」を選ぶ）  値：コピーしたキー
+       CONSULT_DAILY       （テキスト）  値：2     ← 有料の人の、1日の回数
+       CONSULT_TRIAL_DAILY （テキスト）  値：1     ← お試しの人の、1日の回数
+       CONSULT_MONTH_MAX   （テキスト）  値：3000   ← 全体の、月の回数の上限
+       CONSULT_MODEL       （テキスト）  値：claude-haiku-5-5   ← 安いモデル。足りなければ claude-sonnet-5-5
+  5. もう一度 Deploy。
+  6. アプリで「悩み相談」を試す。「AIからのアドバイス」と出れば成功。
+
+■ うまくいかないとき
+  ・「いまはAI相談がお休み」と出る → ANTHROPIC_API_KEY が入っていない／クレジットがない
+  ・何も変わらない → STEP 1 のアップロードが済んでいるか確認し、ホーム画面のアプリを開き直す
+
+■ 費用の目安
+  Haiku：1回 約0.1〜0.2円 ／ Sonnet：1回 約2〜4円
+  月の上限（Spend limit）に達すると、AIは止まり、自動の回答に切り替わります。
