@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<script>if(location.hostname !== "kaiun-preview.emikurekura.workers.dev"){document.addEventListener("DOMContentLoaded",()=>{document.body.replaceChildren(document.createTextNode("検証専用ファイルです。本番では使用できません。"));});}</script>
+<div style="background:#765b30;color:white;text-align:center;padding:8px;font-size:13px">検証専用・認証／決済なし・本番反映禁止</div>
 
 <title>THE開運</title>
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#F7F4EE">
@@ -258,12 +261,26 @@ h2{border-bottom:1px solid var(--line);padding-bottom:4px}
 .hero{border-color:#8A6A22}
 a{color:var(--accent)}
 .shi-t{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;text-align:center}.shi-t th,.shi-t td{border:1px solid var(--line);padding:5px 3px;line-height:1.5}.shi-t th{background:var(--bg);font-weight:700;white-space:nowrap}.shi-card h3{font-size:17px;margin:0 0 4px}.shi-card h4{font-size:14px;margin:14px 0 4px}.shi-bar{display:flex;align-items:center;gap:6px;margin:3px 0}.shi-bar i{display:block;height:10px;background:var(--accent);min-width:2px}.shi-bar b{font-size:12px}.shi-ul{margin:6px 0;padding-left:18px;font-size:13px;line-height:1.7}#shiBox{margin-bottom:16px}
+
+/* THE開運 — visual refresh only */
+:root{--bg:#F8F5EE;--surface:#FFFEFA;--ink:#40372C;--muted:#786B5B;--line:#E5DCCB;--accent:#876A36;--soft:#F0E9DA;--gold:linear-gradient(135deg,#A98A4D,#80612F)}
+body{margin:0;background-image:none;padding:16px 14px 40px;line-height:1.8}
+.wrap{gap:18px;max-width:36rem}
+.wrap>header{overflow:hidden;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 24px #62491e0b;text-align:center}
+.brand-top{display:flex;align-items:center;gap:10px;padding:14px 18px;text-align:left}.brand-top img{width:36px;height:36px;border-radius:9px}.brand-top h1{font-size:24px;border:0;padding:0;letter-spacing:.08em}
+.fuji-cover{display:block;width:100%;height:clamp(230px,78vw,390px);object-fit:cover;object-position:center 53%}
+.brand-copy{padding:22px 14px 24px}.brand-copy .eyebrow{font-size:10px;letter-spacing:.25em;color:var(--accent)}.brand-copy .tagline{font-family:var(--f-display);font-size:23px;letter-spacing:.04em;margin:8px 0;color:var(--ink)}
+.panel,.cal,.dial-wrap,.koyomi,.lockbox,.hero,.guide,.find,.tool{border-radius:12px;box-shadow:0 4px 18px #62491e09}.panel,.lockbox,.hero{padding:18px}.lockbox{border:1px solid var(--line)}
+.big,.buy,.tool .act,.big.alt,.big.bad,input,select,.unlock button,.purp button{border-radius:9px}.buy{line-height:1.5;padding:13px 10px;white-space:normal}.buy2{line-height:1.5}.bigrow.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bigrow.tools .big{width:100%;min-height:54px;background-color:var(--surface);border:1px solid var(--line);font-size:14px}.bigrow:not(.tools) .big{min-width:0;font-size:14px}.tabs{border-radius:9px;overflow:hidden}.gate ul{line-height:1.85}.unlock input{min-width:0}h2{padding-bottom:8px}#legalLink{font-size:12px}
+
 </style>
 
 <div class="wrap">
   <header>
-    <h1>THE開運</h1>
-    <p style="margin:2px 0 0;font-size:13px;opacity:.85">奇門遁甲で、今日の大吉の方位と時間が分かる</p>
+    <div class="brand-top"><img src="icon-192.png" alt="" width="36" height="36"><h1>THE開運</h1></div>
+    <img class="fuji-cover" src="fuji-sunrise.jpg" alt="朝日が昇る富士山" width="473" height="1024">
+    <div class="brand-copy"><p class="eyebrow">QIMEN DUNJIA</p><p class="tagline">方位と時間を、味方に。</p>
+    <p style="margin:2px 0 0;font-size:13px;opacity:.85">奇門遁甲で、今日の大吉の方位と時間が分かる</p></div>
   </header>
 
   <div id="gate"></div>
@@ -1178,8 +1195,8 @@ let LASTSCAN = null, DAILY_HTML = '';
 // API_BASE に、有料機能のサーバー（Cloudflare Worker）のアドレスを入れると、地域の補正と生年月日が有料になります。
 // 空のままなら、すべて無料で使えます。
 // 確認用：URL の末尾に ?free=1 を付けると、無料の人が見る画面になります。
-const API_BASE = 'https://bold-term-89ba.emikurekura.workers.dev';   // Worker のアドレス（例：'https://bold-term-89ba.あなた.workers.dev'）
-const LOCK_ON = !!API_BASE;
+const API_BASE = '';   // Worker のアドレス（例：'https://bold-term-89ba.あなた.workers.dev'）
+const LOCK_ON = location.hostname !== 'kaiun-preview.emikurekura.workers.dev';
 let LICENSE = '';
 try { LICENSE = localStorage.getItem('qm-license') || ''; } catch (err) {}
 let PREM_STATE = '', PREM_MSG = '';   // '' / 'loading' / 'error'
@@ -1221,6 +1238,7 @@ async function verifyLicense(){
   VERIFYING = false;
 }
 async function api_post(path, body){
+  if (!API_BASE) return {status: 503, j: {error: "preview_only"}};
   const r = await fetch(API_BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch (err) {}
   return { status: r.status, j };
